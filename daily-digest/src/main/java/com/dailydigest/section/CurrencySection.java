@@ -10,7 +10,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.stream.Stream;
 
 
 public class CurrencySection implements DigestSection{
@@ -32,7 +31,8 @@ public class CurrencySection implements DigestSection{
             });
             double usd = findRate(rates, "USD");
             double eur = findRate(rates, "EUR");
-            return String.format("💵 USD: %.2f | 💶 EUR: %.2f", usd, eur);        } catch (Exception e) {
+            return String.format("💵 USD: %.2f | 💶 EUR: %.2f", usd, eur);        }
+        catch (Exception e) {
             return "Курс валют недоступний";
         }
     }
