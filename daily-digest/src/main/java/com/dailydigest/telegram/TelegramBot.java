@@ -13,7 +13,6 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Minimal Telegram Bot API client. The token is part of the URL, so never log request URLs. */
 public class TelegramBot {
     private static final String API = "https://api.telegram.org";
 
@@ -29,7 +28,7 @@ public class TelegramBot {
 
     TelegramBot(String api, String token) {
         if (!token.matches("\\d+:[A-Za-z0-9_-]+")) {
-            throw new IllegalArgumentException("TELEGRAM_BOT_TOKEN має неправильний формат");
+            throw new IllegalArgumentException("Токен бота має неправильний формат");
         }
         this.baseUrl = api + "/bot" + token + "/";
     }
@@ -38,7 +37,6 @@ public class TelegramBot {
         call("sendMessage", Map.of("chat_id", chatId, "text", text));
     }
 
-    /** Ids of private chats that recently wrote to the bot. */
     public Set<String> findPrivateChatIds() throws IOException, InterruptedException {
         Set<String> ids = new LinkedHashSet<>();
         for (JsonNode update : call("getUpdates", Map.of())) {
