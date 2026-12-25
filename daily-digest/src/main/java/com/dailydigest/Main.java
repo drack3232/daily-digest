@@ -2,6 +2,7 @@ package com.dailydigest;
 
 import com.dailydigest.section.CurrencySection;
 import com.dailydigest.section.DigestSection;
+import com.dailydigest.section.VacancySection;
 import com.dailydigest.section.WeatherSection;
 import com.dailydigest.telegram.TelegramBot;
 
@@ -18,7 +19,7 @@ public class Main {
     private static final Path CONFIG = Path.of("telegram.properties");
 
     public static void main(String[] args) throws InterruptedException {
-        List<DigestSection> sections = List.of(new CurrencySection(), new WeatherSection());
+        List<DigestSection> sections = List.of(new CurrencySection(), new WeatherSection(), new VacancySection("Java"));
         String digest = sections.stream()
                 .map(DigestSection::render)
                 .collect(Collectors.joining("\n\n"));

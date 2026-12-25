@@ -34,7 +34,10 @@ public class TelegramBot {
     }
 
     public void sendMessage(String chatId, String text) throws IOException, InterruptedException {
-        call("sendMessage", Map.of("chat_id", chatId, "text", text));
+        call("sendMessage", Map.of(
+                "chat_id", chatId,
+                "text", text,
+                "link_preview_options", Map.of("is_disabled", true)));
     }
 
     public Set<String> findPrivateChatIds() throws IOException, InterruptedException {
@@ -48,7 +51,7 @@ public class TelegramBot {
         return ids;
     }
 
-    private JsonNode call(String method, Map<String, String> params) throws IOException, InterruptedException {
+    private JsonNode call(String method, Map<String, ?> params) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + method))
                 .timeout(Duration.ofSeconds(20))
                 .header("Content-Type", "application/json")
