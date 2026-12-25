@@ -1,0 +1,46 @@
+name: Daily digest
+
+on:
+  schedule:
+    # A few minutes before the hour: GitHub delays or drops jobs queued at :00.
+    - cron: '57 7 * * *'
+      timezone: 'Europe/Kyiv'
+    - cron: '57 20 * * *'
+      timezone: 'Europe/Kyiv'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: daily-digest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '23'
+          cache: maven
+      - name: Build
+        run: mvn -B -q compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/lib
+      - name: Send digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          # Logs are public, so stop before the app would print a detected chat id.
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "::error::Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to the repository secrets"
+            exit 1
+          fi
+          java --enable-preview -cp "target/classes:target/lib/*" com.dailydigest.Main
